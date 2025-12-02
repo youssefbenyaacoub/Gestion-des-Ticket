@@ -1,0 +1,129 @@
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <h1 class="text-center mb-4 text-primary">{{title}}</h1>
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Add/Edit Ticket</h5>
+                </div>
+                <div class="card-body">
+                    <form [formGroup]="myForm" (ngSubmit)="submitForm(myForm)">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="title" class="form-label">Title</label>
+                                <input type="text" class="form-control" id="title" placeholder="Enter ticket title"
+                                    formControlName="title">
+                                <div *ngIf="myForm.get('title')?.invalid && myForm.get('title')?.touched" class="text-danger">
+                                    Title is required.
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="assignedTo" class="form-label">Assigned To</label>
+                                <input type="text" class="form-control" id="assignedTo" placeholder="Enter assignee name"
+                                    formControlName="assignedTo">
+                            </div>
+                            <div class="col-12">
+                                <label for="description" class="form-label">Description</label>
+                                <textarea class="form-control" id="description" rows="3" placeholder="Enter ticket description"
+                                    formControlName="description"></textarea>
+                                <div *ngIf="myForm.get('description')?.invalid && myForm.get('description')?.touched" class="text-danger">
+                                    Description is required.
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="priority" class="form-label">Priority</label>
+                                <select class="form-select" id="priority" formControlName="priority">
+                                    <option value="URGENT">URGENT</option>
+                                    <option value="HIGH">HIGH</option>
+                                    <option value="MEDIUM">MEDIUM</option>
+                                    <option value="LOW">LOW</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="status" class="form-label">Status</label>
+                                <select class="form-select" id="status" formControlName="status">
+                                    <option value="NEW">NEW</option>
+                                    <option value="IN_PROGRESS">IN PROGRESS</option>
+                                    <option value="RESOLVED">RESOLVED</option>
+                                    <option value="CLOSED">CLOSED</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+                            <button type="submit" class="btn btn-success" [disabled]="!myForm.valid">
+                                <i class="bi bi-check-circle"></i> Save
+                            </button>
+                            <button type="button" class="btn btn-secondary" (click)="resetForm()">
+                                <i class="bi bi-arrow-clockwise"></i> Reset
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Ticket List</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover align-middle">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th scope="col">#</th>
+                                    <th scope="col">Title</th>
+                                    <th scope="col">Description</th>
+                                    <th scope="col">Priority</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Assigned To</th>
+                                    <th scope="col">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let ticket of ticketList; let i=index">
+                                    <th scope="row">{{i+1}}</th>
+                                    <td>{{ticket.title}}</td>
+                                    <td>{{ticket.description}}</td>
+                                    <td>
+                                        <span class="badge" 
+                                            [ngClass]="{
+                                                'bg-danger': ticket.priority === 'URGENT',
+                                                'bg-warning text-dark': ticket.priority === 'HIGH',
+                                                'bg-info text-dark': ticket.priority === 'MEDIUM',
+                                                'bg-secondary': ticket.priority === 'LOW'
+                                            }">
+                                            {{ticket.priority}}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge"
+                                            [ngClass]="{
+                                                'bg-primary': ticket.status === 'NEW',
+                                                'bg-warning text-dark': ticket.status === 'IN_PROGRESS',
+                                                'bg-success': ticket.status === 'RESOLVED',
+                                                'bg-dark': ticket.status === 'CLOSED'
+                                            }">
+                                            {{ticket.status.replace('_', ' ')}}
+                                        </span>
+                                    </td>
+                                    <td>{{ticket.assignedTo}}</td>
+                                    <td>
+                                        <button (click)="edit(ticket)" class="btn btn-warning btn-sm me-2">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button (click)="delete(ticket)" class="btn btn-danger btn-sm">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr *ngIf="ticketList.length === 0">
+                                    <td colspan="7" class="text-center text-muted">No tickets found.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
