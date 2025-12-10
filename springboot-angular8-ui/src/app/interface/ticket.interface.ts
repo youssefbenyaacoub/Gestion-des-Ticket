@@ -5,5 +5,7 @@ export interface Ticket {
     priority: 'URGENT' | 'HIGH' | 'MEDIUM' | 'LOW';
     status: 'NEW' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
     assignedTo: string;
+    createdBy?: string;
     createdDate: Date;
+    lastUpdatedDate?: Date;
 }

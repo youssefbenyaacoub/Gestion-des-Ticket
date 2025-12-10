@@ -1,23 +1,174 @@
-/* You can add global styles to this file, and also import other style files */
+/* --- Icons: Lucide --- */
+@import url('https://unpkg.com/lucide-static@latest/font/lucide.css');
 
-body {
-  background-color: #f8f9fa;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+/* --- Fonts: Plus Jakarta Sans (via Bunny Fonts for performance) --- */
+@import url('https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =========================================
+   STRICT PALETTE & TYPOGRAPHY
+   Palette: #A3B2BF, #C5D0D9, #EBEFF2, #595959, #0D0D0D
+   Font: Plus Jakarta Sans
+   ========================================= */
+
+@layer base {
+    body {
+        @apply bg-light text-grey font-sans antialiased transition-colors duration-300;
+        font-feature-settings: "cv11", "ss01"; /* Enable modern font features */
+    }
+    
+    /* Dark Mode Base */
+    .dark body {
+        @apply bg-dark text-light;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+        @apply font-bold text-dark dark:text-light;
+    }
+
+    h1, .h1 { @apply text-2xl md:text-3xl tracking-tight; }
+    h2, .h2 { @apply text-xl md:text-2xl tracking-tight; }
+    h3, .h3 { @apply text-lg md:text-xl; }
+
+    .lucide {
+        @apply stroke-[1.5]; /* Slightly thinner strokes for elegance */
+    }
 }
 
-.card {
-  border: none;
-  border-radius: 10px;
-}
+@layer components {
+    /* --- Layout --- */
+    .app-container {
+        @apply flex min-h-screen bg-light dark:bg-dark transition-colors duration-300;
+    }
 
-.btn {
-  border-radius: 5px;
-}
+    /* --- Sidebar --- */
+    .sidebar {
+        @apply w-64 fixed inset-y-0 left-0 z-50 flex flex-col transition-all duration-300;
+        @apply bg-dark text-light/80; /* Always dark */
+    }
 
-.table th {
-  vertical-align: middle;
-}
+    .sidebar-header {
+        @apply h-20 flex items-center px-6 border-b border-white/10 text-white font-bold tracking-wide text-lg;
+    }
 
-.table td {
-  vertical-align: middle;
+    .sidebar-nav {
+        @apply flex-1 py-6 overflow-y-auto;
+    }
+
+    .sidebar-link {
+        @apply flex items-center px-6 py-3 mx-0 text-sm font-medium transition-all duration-200 border-l-4 border-transparent;
+        @apply text-light/70 hover:text-white hover:bg-white/5;
+    }
+
+    .sidebar-link > .lucide {
+        @apply me-3 w-5 h-5;
+    }
+
+    .sidebar-link.active {
+        @apply border-primary text-white bg-white/5 font-bold;
+    }
+
+    .sidebar-footer {
+        @apply p-4 border-t border-white/10;
+    }
+
+    /* --- Main Content --- */
+    .main-content {
+        @apply flex-1 flex flex-col ml-64;
+    }
+
+    /* --- Top Navbar --- */
+    .top-navbar {
+        @apply h-20 sticky top-0 z-40 flex items-center justify-between px-8 transition-colors duration-300;
+        @apply bg-light/95 backdrop-blur-sm border-b border-secondary/20;
+        @apply dark:bg-dark/80 dark:border-grey/20;
+    }
+
+    /* --- Card --- */
+    .card {
+        @apply rounded-xl shadow-sm overflow-hidden transition-all duration-200;
+        @apply bg-white border border-secondary/30;
+        @apply dark:bg-dark/50 dark:border-grey/20;
+    }
+
+    .card-kpi {
+        @apply rounded-xl shadow-sm p-6 transition-all duration-200;
+        @apply bg-white border border-secondary/30;
+        @apply dark:bg-dark/50 dark:border-grey/20;
+    }
+
+    /* --- Table --- */
+    .data-table {
+        @apply w-full text-sm;
+    }
+    .data-table th {
+        @apply px-6 py-4 text-left text-xs font-bold text-grey uppercase tracking-wider border-b border-secondary/20 dark:border-grey/20;
+    }
+    .data-table td {
+        @apply px-6 py-4 whitespace-nowrap border-b border-secondary/10 dark:border-grey/10;
+    }
+    .data-table tbody tr:hover {
+        @apply bg-secondary/20 dark:bg-grey/10;
+    }
+
+    /* --- Buttons --- */
+    .btn {
+        @apply inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-bold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-dark;
+    }
+    .btn-primary {
+        @apply bg-primary text-dark hover:brightness-105 focus:ring-primary;
+    }
+    .btn-secondary {
+        @apply bg-secondary text-dark hover:brightness-105 focus:ring-secondary;
+    }
+    .btn-danger {
+        @apply bg-red-500 text-white hover:bg-red-600 focus:ring-red-500;
+    }
+    .btn-ghost {
+        @apply bg-transparent border-0 text-grey hover:bg-secondary/30 hover:text-dark dark:hover:text-light focus:ring-primary;
+    }
+
+    /* --- Badges --- */
+    .badge {
+        @apply inline-block px-2.5 py-1 text-xs font-bold rounded-full;
+    }
+    .badge-urgent { @apply bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300; }
+    .badge-medium { @apply bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300; }
+    .badge-low { @apply bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300; }
+    .badge-new { @apply bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300; }
+    .badge-progress { @apply bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300; }
+    .badge-resolved { @apply bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300; }
+
+    /* --- Forms --- */
+    .input-field {
+        @apply w-full px-4 py-2.5 rounded-lg border bg-transparent text-sm transition-all duration-200 outline-none;
+        @apply border-secondary/30 text-dark dark:border-grey/30 dark:text-light;
+        @apply focus:border-primary focus:ring-1 focus:ring-primary;
+    }
+    .input-field::placeholder {
+        @apply text-grey/60;
+    }
+
+    /* --- Custom Scrollbar --- */
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        @apply bg-secondary/50 rounded-full;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        @apply bg-secondary;
+    }
+    .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+        @apply bg-grey/50;
+    }
+    .dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        @apply bg-grey;
+    }
 }

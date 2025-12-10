@@ -1,0 +1,32 @@
+/* Ticket View Specific Styles */
+
+.table th {
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.badge {
+    font-weight: 500;
+    padding: 0.5em 0.8em;
+}
+
+/* Hover effect for table rows */
+.table-hover tbody tr:hover {
+    background-color: var(--bg-surface-hover);
+}
+
+/* Dark theme overrides */
+:host-context(.dark-theme) .table {
+    color: var(--text-main);
+}
+
+:host-context(.dark-theme) .table-hover tbody tr:hover {
+    background-color: var(--bg-surface-hover);
+}

@@ -27,6 +27,15 @@ public class TicketController {
 	@Autowired
 	private TicketService ticketService;
 
+    @GetMapping("/search")
+    public ResponseEntity<Response> searchTickets(
+            @RequestParam(required = false) Status status,
+            @RequestParam(required = false) Priority priority,
+            @RequestParam(required = false) String keyword) {
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(new Response(ticketService.searchTickets(status, priority, keyword), new Date()));
+    }
+
 	@GetMapping
 	public ResponseEntity<Response> get() {
 		return ResponseEntity.status(HttpStatus.OK)
@@ -51,22 +60,4 @@ public class TicketController {
 		return ResponseEntity.status(HttpStatus.OK)
 				.body(new Response(true, new Date()));
 	}
-
-    @GetMapping("/search")
-    public ResponseEntity<Response> search(@RequestParam("keyword") String keyword) {
-        return ResponseEntity.status(HttpStatus.OK)
-                .body(new Response(ticketService.search(keyword), new Date()));
-    }
-
-    @GetMapping("/status")
-    public ResponseEntity<Response> findByStatus(@RequestParam("status") Status status) {
-        return ResponseEntity.status(HttpStatus.OK)
-                .body(new Response(ticketService.findByStatus(status), new Date()));
-    }
-
-    @GetMapping("/priority")
-    public ResponseEntity<Response> findByPriority(@RequestParam("priority") Priority priority) {
-        return ResponseEntity.status(HttpStatus.OK)
-                .body(new Response(ticketService.findByPriority(priority), new Date()));
-    }
 }

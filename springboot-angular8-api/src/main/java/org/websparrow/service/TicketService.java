@@ -42,4 +42,8 @@ public class TicketService {
     public List<Ticket> search(String keyword) {
         return ticketDAO.search(keyword);
     }
+
+    public List<Ticket> searchTickets(Status status, Priority priority, String keyword) {
+        return ticketDAO.searchTickets(status, priority, keyword);
+    }
 }

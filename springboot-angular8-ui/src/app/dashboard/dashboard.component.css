@@ -1,0 +1,30 @@
+/* Dashboard Specific Styles */
+
+.tracking-wide {
+    letter-spacing: 0.05em;
+}
+
+/* Dark Theme Overrides for Dashboard */
+:host-context(.dark-theme) .bg-primary.bg-opacity-10 {
+    background-color: rgba(67, 97, 238, 0.2) !important;
+}
+
+:host-context(.dark-theme) .bg-success.bg-opacity-10 {
+    background-color: rgba(76, 201, 240, 0.2) !important;
+}
+
+:host-context(.dark-theme) .bg-info.bg-opacity-10 {
+    background-color: rgba(72, 12, 168, 0.2) !important;
+}
+
+:host-context(.dark-theme) .bg-warning.bg-opacity-10 {
+    background-color: rgba(248, 150, 30, 0.2) !important;
+}
+
+:host-context(.dark-theme) .bg-danger.bg-opacity-10 {
+    background-color: rgba(247, 37, 133, 0.2) !important;
+}
+
+:host-context(.dark-theme) .text-muted {
+    color: var(--text-secondary) !important;
+}

@@ -37,6 +37,8 @@ public class Ticket implements Serializable {
 
 	private String assignedTo;
 
+	private String createdBy;
+
 	@Temporal(TemporalType.TIMESTAMP)
 	private Date createdDate = new Date();
 
@@ -46,6 +48,14 @@ public class Ticket implements Serializable {
 
 	public void setId(int id) {
 		this.id = id;
+	}
+	
+	public String getCreatedBy() {
+		return createdBy;
+	}
+
+	public void setCreatedBy(String createdBy) {
+		this.createdBy = createdBy;
 	}
 
 	public String getTitle() {

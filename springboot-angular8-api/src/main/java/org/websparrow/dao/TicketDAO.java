@@ -39,4 +39,8 @@ public class TicketDAO {
     public List<Ticket> search(String keyword) {
         return ticketRepository.findByTitleContainingIgnoreCase(keyword);
     }
+
+    public List<Ticket> searchTickets(Status status, Priority priority, String keyword) {
+        return ticketRepository.searchTickets(status, priority, keyword);
+    }
 }
