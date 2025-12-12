@@ -1,0 +1,180 @@
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+            <h1 class="h1">{{ currentUser?.role === 'ADMIN' ? 'All Issues' : 'My Issues' }}</h1>
+            <p class="text-sm text-grey">
+                {{ currentUser?.role === 'ADMIN' ? 'Manage all issues in the project' : 'Issues assigned to you or reported by you' }}
+            </p>
+        </div>
+        <button class="btn btn-primary" (click)="resetForm()" data-bs-toggle="modal" data-bs-target="#ticketModal">
+            <i-lucide name="plus" class="me-2 w-4 h-4"></i-lucide> Create Issue
+        </button>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div class="md:col-span-6">
+            <div class="relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-grey">
+                    <i-lucide name="search" class="w-4 h-4"></i-lucide>
+                </span>
+                <input type="text" class="input-field pl-10" placeholder="Search issues by title or ID..." [(ngModel)]="searchKeyword" (keyup.enter)="searchTickets()">
+            </div>
+        </div>
+        <div class="md:col-span-3">
+            <select class="input-field" [(ngModel)]="searchStatus" (change)="searchTickets()">
+                <option value="">Status: All</option>
+                <option value="NEW">New</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="RESOLVED">Resolved</option>
+                <option value="CLOSED">Closed</option>
+            </select>
+        </div>
+        <div class="md:col-span-3">
+            <select class="input-field" [(ngModel)]="searchPriority" (change)="searchTickets()">
+                <option value="">Priority: All</option>
+                <option value="URGENT">Urgent</option>
+                <option value="HIGH">High</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="LOW">Low</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Ticket List (Issue Navigator) -->
+    <div class="card">
+        <div class="overflow-x-auto">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">Key</th>
+                        <th>Summary</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Reporter</th>
+                        <th>Assignee</th>
+                        <th class="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let ticket of ticketList; let i=index">
+                        <td class="font-mono text-xs text-dark dark:text-white">TIC-{{ticket.id}}</td>
+                        <td>
+                            <a [routerLink]="['/tickets', ticket.id]" class="font-bold text-dark dark:text-white hover:text-primary cursor-pointer no-underline">{{ticket.title}}</a>
+                            <p class="text-xs text-dark dark:text-white truncate max-w-xs mt-1">{{ticket.description}}</p>
+                        </td>
+                        <td>
+                            <span class="badge" [ngClass]="{
+                                'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300': ticket.priority === 'URGENT',
+                                'bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300': ticket.priority === 'HIGH',
+                                'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300': ticket.priority === 'MEDIUM',
+                                'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300': ticket.priority === 'LOW'
+                            }">{{ticket.priority}}</span>
+                        </td>
+                        <td>
+                            <span class="badge" [ngClass]="{
+                                'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300': ticket.status === 'NEW',
+                                'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300': ticket.status === 'IN_PROGRESS',
+                                'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300': ticket.status === 'RESOLVED',
+                                'bg-slate-100 text-slate-800 dark:bg-slate-700 dark:text-slate-300': ticket.status === 'CLOSED'
+                            }">{{ticket.status.replace('_', ' ')}}</span>
+                        </td>
+                        <td>
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-6 rounded-full bg-light dark:bg-grey/20 border dark:border-grey/30 flex items-center justify-center text-xs font-bold text-dark dark:text-white">
+                                    {{ticket.createdBy ? ticket.createdBy.charAt(0).toUpperCase() : 'S'}}
+                                </div>
+                                <span class="text-sm text-black dark:text-white">{{ticket.createdBy ? ticket.createdBy : 'System'}}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-6 rounded-full bg-secondary/30 dark:bg-grey/30 flex items-center justify-center text-xs font-bold text-dark dark:text-white">
+                                    {{ticket.assignedTo ? ticket.assignedTo.charAt(0).toUpperCase() : 'U'}}
+                                </div>
+                                <span class="text-sm text-black dark:text-white">{{ticket.assignedTo ? ticket.assignedTo : 'Unassigned'}}</span>
+                            </div>
+                        </td>
+                        <td class="text-right">
+                            <div class="flex justify-end gap-2">
+                                <button class="btn btn-ghost p-1.5 rounded" (click)="editTicket(ticket)" data-bs-toggle="modal" data-bs-target="#ticketModal">
+                                    <i-lucide name="pen-line" class="w-4 h-4"></i-lucide>
+                                </button>
+                                <button class="btn btn-ghost p-1.5 rounded text-red-500/70 hover:text-red-500" (click)="deleteTicket(ticket)">
+                                    <i-lucide name="trash-2" class="w-4 h-4"></i-lucide>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Ticket Creation/Edit Modal -->
+<div class="modal fade" id="ticketModal" tabindex="-1" aria-labelledby="ticketModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content bg-white dark:bg-dark border border-secondary/20 shadow-xl rounded-lg">
+            <form #ticketForm="ngForm" (ngSubmit)="handleTicket()">
+                <div class="modal-header p-6 border-b border-secondary/20 dark:border-grey/20">
+                    <h1 class="modal-title h2" id="ticketModalLabel">{{editMode ? 'Edit Issue' : 'Create New Issue'}}</h1>
+                    <button type="button" class="btn btn-ghost -m-2 p-2" data-bs-dismiss="modal" aria-label="Close">
+                        <i-lucide name="x"></i-lucide>
+                    </button>
+                </div>
+                <div class="modal-body p-6 space-y-4">
+                    <!-- Title -->
+                    <div class="form-group">
+                        <label for="title" class="block text-sm font-bold mb-2">Title</label>
+                        <input type="text" class="input-field" id="title" name="title" [(ngModel)]="ticket.title" required>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-group">
+                        <label for="description" class="block text-sm font-bold mb-2">Description</label>
+                        <textarea class="input-field min-h-[120px]" id="description" name="description" [(ngModel)]="ticket.description" required></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Priority -->
+                        <div class="form-group">
+                            <label for="priority" class="block text-sm font-bold mb-2">Priority</label>
+                            <select class="input-field" id="priority" name="priority" [(ngModel)]="ticket.priority" required>
+                                <option value="LOW">Low</option>
+                                <option value="MEDIUM">Medium</option>
+                                <option value="HIGH">High</option>
+                                <option value="URGENT">Urgent</option>
+                            </select>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="form-group">
+                            <label for="status" class="block text-sm font-bold mb-2">Status</label>
+                            <select class="input-field" id="status" name="status" [(ngModel)]="ticket.status" required>
+                                <option value="NEW">New</option>
+                                <option value="IN_PROGRESS">In Progress</option>
+                                <option value="RESOLVED">Resolved</option>
+                                <option value="CLOSED">Closed</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Assignee -->
+                    <div class="form-group" *ngIf="isAdmin()">
+                        <label for="assignedTo" class="block text-sm font-bold mb-2">Assign To</label>
+                        <select class="input-field" id="assignedTo" name="assignedTo" [(ngModel)]="ticket.assignedTo">
+                            <option value="">Unassigned</option>
+                            <option *ngFor="let user of userList" [value]="user.username">{{user.username}} ({{user.role}})</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer p-6 flex justify-end gap-3 border-t border-secondary/20 dark:border-grey/20">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" [disabled]="!ticketForm.valid">{{editMode ? 'Save Changes' : 'Create Issue'}}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

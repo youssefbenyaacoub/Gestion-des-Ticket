@@ -1,0 +1,187 @@
+
+<div class="container-fluid px-6 py-6 h-full overflow-y-auto" *ngIf="ticket">
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-6">
+        <div class="flex items-center gap-4">
+            <button (click)="goBack()" class="btn btn-ghost p-2 rounded-full hover:bg-secondary/20 text-dark dark:text-light">
+                <i class="bi bi-arrow-left text-xl"></i>
+            </button>
+            <div>
+                <div class="flex items-center gap-3 mb-1">
+                    <span class="font-mono text-sm text-grey">TIC-{{ticket.id}}</span>
+                    <span class="badge" [ngClass]="{
+                        'badge-new': ticket.status === 'NEW',
+                        'badge-progress': ticket.status === 'IN_PROGRESS',
+                        'badge-resolved': ticket.status === 'RESOLVED' || ticket.status === 'CLOSED'
+                    }">{{ticket.status.replace('_', ' ')}}</span>
+                </div>
+                <h1 *ngIf="!isEditing" class="text-2xl font-bold text-dark dark:text-light">{{ticket.title}}</h1>
+                <input *ngIf="isEditing" type="text" class="input-field text-xl font-bold" [(ngModel)]="editTicketObj.title">
+            </div>
+        </div>
+        <div class="flex gap-3">
+            <button class="btn btn-secondary" (click)="deleteTicket()" *ngIf="!isEditing">
+                <i class="bi bi-trash me-2"></i> Delete
+            </button>
+            <button class="btn btn-primary" (click)="toggleEdit()" *ngIf="!isEditing">
+                <i class="bi bi-pencil me-2"></i> Edit
+            </button>
+            <div class="flex gap-2" *ngIf="isEditing">
+                <button class="btn btn-ghost" (click)="toggleEdit()">Cancel</button>
+                <button class="btn btn-primary" (click)="saveTicket()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left Column: Information (2/3 width) -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Description Card -->
+            <div class="card p-6">
+                <h3 class="text-lg font-bold text-dark dark:text-light mb-4 border-b border-secondary/20 pb-2">Description</h3>
+                <div *ngIf="!isEditing" class="prose dark:prose-invert max-w-none text-dark dark:text-light/90 whitespace-pre-wrap">
+                    {{ticket.description}}
+                </div>
+                <textarea *ngIf="isEditing" class="input-field w-full" rows="6" [(ngModel)]="editTicketObj.description"></textarea>
+            </div>
+
+            <!-- Activity/Comments (Placeholder for now) -->
+            <div class="card p-6">
+                <h3 class="text-lg font-bold text-dark dark:text-light mb-4 border-b border-secondary/20 pb-2">Activity</h3>
+                
+                <div class="space-y-6">
+                    <!-- Timeline Item 1 -->
+                    <div class="flex gap-4">
+                        <div class="flex-shrink-0">
+                            <div class="w-8 h-8 rounded-full bg-secondary/30 flex items-center justify-center text-xs font-bold text-dark">
+                                {{ticket.createdBy ? ticket.createdBy.charAt(0).toUpperCase() : 'S'}}
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="font-bold text-sm text-dark dark:text-light">{{ticket.createdBy || 'System'}}</span>
+                                <span class="text-xs text-grey">created this issue</span>
+                                <span class="text-xs text-grey">• {{ticket.createdDate | date:'medium'}}</span>
+                            </div>
+                            <p class="text-sm text-dark dark:text-light">Ticket created with priority {{ticket.priority}}</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Timeline Item 2 (Mock) -->
+                    <div class="flex gap-4 opacity-50">
+                        <div class="flex-shrink-0">
+                            <div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-xs font-bold text-primary">
+                                <i class="bi bi-chat-left-text"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="font-bold text-sm text-dark dark:text-light">System</span>
+                                <span class="text-xs text-grey">commented</span>
+                                <span class="text-xs text-grey">• Just now</span>
+                            </div>
+                            <div class="bg-secondary/10 p-3 rounded-lg text-sm text-dark dark:text-light">
+                                This is a placeholder for comments or activity logs.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Comment Input -->
+                <div class="mt-6 flex gap-4">
+                    <div class="w-8 h-8 rounded-full bg-secondary/30 flex-shrink-0 flex items-center justify-center text-xs font-bold text-dark">
+                        {{currentUser?.username.charAt(0).toUpperCase()}}
+                    </div>
+                    <div class="flex-1">
+                        <textarea class="input-field w-full mb-2" rows="3" placeholder="Add a comment..."></textarea>
+                        <button class="btn btn-secondary text-xs">Post Comment</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Details & Actions (1/3 width) -->
+        <div class="space-y-6">
+            <!-- Details Card -->
+            <div class="card p-6">
+                <h3 class="text-sm font-bold text-grey uppercase tracking-wider mb-4">Details</h3>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="text-xs text-grey block mb-1">Assignee</label>
+                        <div class="flex items-center gap-2 p-2 rounded hover:bg-secondary/10 cursor-pointer transition-colors">
+                            <div class="w-6 h-6 rounded-full bg-secondary/30 flex items-center justify-center text-xs font-bold text-dark">
+                                {{ticket.assignedTo ? ticket.assignedTo.charAt(0).toUpperCase() : 'U'}}
+                            </div>
+                            <span class="text-sm font-medium text-dark dark:text-light">{{ticket.assignedTo || 'Unassigned'}}</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="text-xs text-grey block mb-1">Reporter</label>
+                        <div class="flex items-center gap-2 p-2">
+                            <div class="w-6 h-6 rounded-full bg-light border flex items-center justify-center text-xs font-bold text-grey">
+                                {{ticket.createdBy ? ticket.createdBy.charAt(0).toUpperCase() : 'S'}}
+                            </div>
+                            <span class="text-sm font-medium text-dark dark:text-light">{{ticket.createdBy || 'System'}}</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="text-xs text-grey block mb-1">Priority</label>
+                        <div class="dropdown">
+                            <button class="flex items-center gap-2 p-2 rounded hover:bg-secondary/10 w-full text-left transition-colors" type="button" data-bs-toggle="dropdown">
+                                <i class="bi" [ngClass]="{
+                                    'bi-arrow-up-circle-fill text-red-500': ticket.priority === 'URGENT',
+                                    'bi-arrow-up-circle text-orange-500': ticket.priority === 'HIGH',
+                                    'bi-dash-circle text-yellow-500': ticket.priority === 'MEDIUM',
+                                    'bi-arrow-down-circle text-blue-500': ticket.priority === 'LOW'
+                                }"></i>
+                                <span class="text-sm font-medium text-dark dark:text-light">{{ticket.priority}}</span>
+                                <i class="bi bi-chevron-down ml-auto text-xs text-grey"></i>
+                            </button>
+                            <!-- Dropdown menu would go here -->
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="text-xs text-grey block mb-1">Status</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button class="btn text-xs py-1" [ngClass]="ticket.status === 'NEW' ? 'btn-primary' : 'btn-ghost border border-secondary/20'" (click)="updateStatus('NEW')">New</button>
+                            <button class="btn text-xs py-1" [ngClass]="ticket.status === 'IN_PROGRESS' ? 'btn-primary' : 'btn-ghost border border-secondary/20'" (click)="updateStatus('IN_PROGRESS')">In Progress</button>
+                            <button class="btn text-xs py-1" [ngClass]="ticket.status === 'RESOLVED' ? 'btn-primary' : 'btn-ghost border border-secondary/20'" (click)="updateStatus('RESOLVED')">Resolved</button>
+                            <button class="btn text-xs py-1" [ngClass]="ticket.status === 'CLOSED' ? 'btn-primary' : 'btn-ghost border border-secondary/20'" (click)="updateStatus('CLOSED')">Closed</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dates Card -->
+            <div class="card p-6">
+                <h3 class="text-sm font-bold text-grey uppercase tracking-wider mb-4">Dates</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-grey">Created</span>
+                        <span class="text-dark dark:text-light">{{ticket.createdDate | date:'mediumDate'}}</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-grey">Updated</span>
+                        <span class="text-dark dark:text-light">Today</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div *ngIf="!ticket && !isLoading" class="flex flex-col items-center justify-center h-full text-grey">
+    <i class="bi bi-exclamation-circle text-4xl mb-2"></i>
+    <p>Ticket not found</p>
+    <button class="btn btn-primary mt-4" (click)="goBack()">Back to Tickets</button>
+</div>
+
+<div *ngIf="isLoading" class="flex items-center justify-center h-full">
+    <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+</div>

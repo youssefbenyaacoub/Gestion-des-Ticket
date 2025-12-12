@@ -1,0 +1,109 @@
+<!-- App Container -->
+<div class="app-container" *ngIf="!isLoginPage()">
+    
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+             <i-lucide name="layout-grid" class="me-2 text-primary"></i-lucide> <span>KYBA</span>
+        </div>
+        <div class="sidebar-nav custom-scrollbar">
+            <a *ngIf="isAdmin()" routerLink="/dashboard" routerLinkActive="active" class="sidebar-link">
+                <i-lucide name="gauge" class="me-3"></i-lucide> Dashboard
+            </a>
+            <a routerLink="/tickets" [queryParams]="{unassigned: null}" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="sidebar-link">
+                <i-lucide name="list-checks" class="me-3"></i-lucide> Issues
+            </a>
+            <a *ngIf="isAdmin()" routerLink="/tickets" [queryParams]="{unassigned: 'true'}" routerLinkActive="active" class="sidebar-link">
+                <i-lucide name="alert-circle" class="me-3"></i-lucide> Unassigned
+            </a>
+            <a *ngIf="isAdmin()" routerLink="/users" routerLinkActive="active" class="sidebar-link">
+                <i-lucide name="users" class="me-3"></i-lucide> Users
+            </a>
+            <a *ngIf="isAdmin()" routerLink="/logs" routerLinkActive="active" class="sidebar-link">
+                <i-lucide name="terminal" class="me-3"></i-lucide> System Logs
+            </a>
+            <a routerLink="/boards" routerLinkActive="active" class="sidebar-link">
+                <i-lucide name="trello" class="me-3"></i-lucide> Boards
+            </a>
+        </div>
+        <div class="sidebar-footer">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold text-white">
+                    {{getInitials()}}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-white truncate">{{currentUser?.username}}</p>
+                    <p class="text-xs text-white/50 truncate">{{currentUser?.role}}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Navbar -->
+        <nav class="top-navbar">
+             <!-- Search (Left side of navbar content) -->
+             <div class="flex items-center">
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-grey">
+                        <i class="lucide lucide-search w-4 h-4"></i>
+                    </span>
+                    <input type="text" class="input-field pl-10 py-2 w-64 bg-secondary/10 border-transparent focus:bg-transparent" placeholder="Search...">
+                </div>
+             </div>
+
+             <!-- Right Side Actions -->
+             <div class="flex items-center gap-4">
+                <!-- Theme Toggle -->
+                <button (click)="toggleTheme()" class="btn btn-ghost p-2 rounded-full">
+                    <i-lucide [name]="isDarkMode ? 'sun' : 'moon'"></i-lucide>
+                </button>
+
+                <!-- Notifications -->
+                <button class="btn btn-ghost p-2 rounded-full relative">
+                    <i-lucide name="bell"></i-lucide>
+                    <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                </button>
+
+                <!-- User Profile Dropdown -->
+                <div class="relative">
+                    <button (click)="toggleDropdown()" class="flex items-center gap-2 focus:outline-none">
+                        <div class="w-8 h-8 rounded-full bg-primary text-dark flex items-center justify-center text-xs font-bold">
+                            {{getInitials()}}
+                        </div>
+                        <i-lucide name="chevron-down" class="text-xs text-grey"></i-lucide>
+                    </button>
+                    
+                    <!-- Dropdown -->
+                    <div *ngIf="isDropdownOpen" class="absolute right-0 mt-2 w-48 bg-white dark:bg-dark border border-secondary/20 rounded-lg shadow-lg py-1 z-50">
+                        <div class="px-4 py-2 border-b border-secondary/10">
+                            <p class="text-sm font-bold text-dark dark:text-light">{{currentUser?.username}}</p>
+                            <p class="text-xs text-grey">{{currentUser?.email}}</p>
+                        </div>
+                        <a routerLink="/settings" class="flex items-center px-4 py-2 text-sm text-dark dark:text-light hover:bg-secondary/10">
+                            <i-lucide name="user" class="me-2 w-4 h-4"></i-lucide> Profile
+                        </a>
+                        <div class="border-t border-secondary/20 my-1"></div>
+                        <a href="#" (click)="logout()" class="flex items-center px-4 py-2 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">
+                            <i-lucide name="log-out" class="me-2 w-4 h-4"></i-lucide> Logout
+                        </a>
+                    </div>
+                </div>
+             </div>
+        </nav>
+
+        <!-- Router Outlet Container -->
+        <div class="p-8 flex-1 overflow-y-auto custom-scrollbar">
+            <router-outlet></router-outlet>
+        </div>
+    </div>
+</div>
+
+<!-- Login Page (No Sidebar/Navbar) -->
+<div *ngIf="isLoginPage()">
+    <router-outlet></router-outlet>
+</div>
+
+<app-toast></app-toast>
+

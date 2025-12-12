@@ -1,0 +1,76 @@
+<div class="min-h-screen bg-light dark:bg-dark font-sans">
+    <div class="grid grid-cols-1 md:grid-cols-2 min-h-screen">
+        <!-- Left Panel: Brand & Welcome -->
+        <div class="hidden md:flex flex-col p-12 bg-dark text-light relative overflow-hidden">
+            <!-- Header -->
+            <div>
+                <div class="font-bold text-2xl tracking-wide flex items-center">
+                    <i-lucide name="layout-grid" class="me-3 text-primary"></i-lucide>
+                    <span>KYBA</span>
+                </div>
+            </div>
+
+            <!-- Centered Quote -->
+            <div class="flex-grow flex items-center justify-center">
+                <blockquote class="max-w-xl text-center">
+                    <p class="text-2xl lg:text-3xl font-medium leading-relaxed">
+                        "The only way to do great work is to love what you do."
+                    </p>
+                    <footer class="mt-4 text-secondary">- Steve Jobs</footer>
+                </blockquote>
+            </div>
+
+            <!-- Footer -->
+            <div class="z-10 text-center">
+                <p class="text-secondary text-sm">© 2025 KYBA. All rights reserved.</p>
+            </div>
+            
+            <!-- Decorative shapes -->
+            <div class="absolute -bottom-24 -right-24 w-72 h-72 bg-primary/20 rounded-full opacity-50"></div>
+            <div class="absolute -bottom-32 -right-12 w-72 h-72 bg-primary/10 rounded-full"></div>
+        </div>
+
+        <!-- Right Panel: Login Form -->
+        <div class="flex flex-col items-center justify-center p-8 bg-white dark:bg-dark">
+            <div class="w-full max-w-md space-y-8">
+                <div>
+                    <h2 class="h2 text-center text-black dark:text-light">
+                        {{ isLoginMode ? 'Welcome Back!' : 'Create an Account' }}
+                    </h2>
+                    <p class="text-black text-center mt-2">
+                        {{ isLoginMode ? 'Sign in to continue to your dashboard.' : 'Fill in the details to get started.' }}
+                    </p>
+                </div>
+
+                <form class="space-y-6" (ngSubmit)="onSubmit()">
+                    <div class="form-group" *ngIf="!isLoginMode">
+                        <label for="username" class="block text-sm font-bold mb-2 text-black">Username</label>
+                        <input type="text" id="username" class="input-field text-black" [(ngModel)]="user.username" name="username" placeholder="e.g., john.doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email" class="block text-sm font-bold mb-2 text-black">Email Address</label>
+                        <input type="email" id="email" class="input-field text-black" [(ngModel)]="user.email" name="email" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <div class="flex justify-between items-center">
+                            <label for="password" class="block text-sm font-bold mb-2 text-black">Password</label>
+                            <a href="#" class="text-xs text-primary font-bold hover:underline" *ngIf="isLoginMode">Forgot Password?</a>
+                        </div>
+                        <input type="password" id="password" class="input-field text-black" [(ngModel)]="user.password" name="password" placeholder="••••••••" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-full !py-3">
+                        {{ isLoginMode ? 'Sign In' : 'Create Account' }}
+                    </button>
+                </form>
+
+                <p class="text-center text-sm text-black">
+                    {{ isLoginMode ? "Don't have an account?" : 'Already have an account?' }}
+                    <a href="#" class="font-bold text-primary hover:underline" (click)="toggleMode(); $event.preventDefault()">
+                        {{ isLoginMode ? 'Sign Up' : 'Sign In' }}
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
